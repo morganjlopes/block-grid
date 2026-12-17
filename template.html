@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Block grid house</title>
+<meta name="description" content="A two-bedroom, one-bath concrete block house drawn on an 8-inch block grid and off it: top-down plans, wall views, cut blocks, rebar, crew time and cost.">
+<meta property="og:title" content="One house, drawn on and off the block grid">
+<meta property="og:description" content="A two-bedroom, one-bath concrete block house drawn on an 8-inch block grid and off it: top-down plans, wall views, cut blocks, rebar, crew time and cost.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://morganjlopes.github.io/block-grid/">
+<meta property="og:image" content="https://morganjlopes.github.io/block-grid/preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=Barlow:wght@400;500;600&display=swap">
+<style>
+/* One blueprint sheet: grid-fit drawing and off-grid drawing always paired, same scale. */
+:root {
+  --sheet: #10325c; --panel: #0c294d; --line: #cfe0f2; --ink: #f2f7fc; --muted: #a9c2dc;
+  --half: #3f93dc; --cut: #e0762a; --rule: #3b5f8a;
+  --display: "Barlow Condensed", "Arial Narrow", sans-serif; --body: "Barlow", "Helvetica Neue", Arial, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--sheet); color: var(--ink); font: 17px/1.5 var(--body); }
+main { max-width: 1240px; margin: 0 auto; padding: 36px 20px 64px; display: grid; gap: 52px; }
+main > *, .pair > * { min-width: 0; }
+h1, h2, h3 { font-family: var(--display); font-weight: 600; line-height: 1.1; margin: 0; text-wrap: balance; }
+h1 { font-size: 46px; } h2 { font-size: 31px; } h3 { font-size: 22px; }
+p { margin: 0; max-width: 66ch; }
+section, header { display: grid; gap: 18px; }
+.muted { color: var(--muted); }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 9px 18px 9px 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+thead th { color: var(--muted); font-weight: 500; }
+tbody th { font-weight: 500; }
+.results td { font: 600 25px/1.2 var(--display); white-space: nowrap; }
+.cost tr.total th, .cost tr.total td { font-weight: 600; border-top: 2px solid var(--muted); }
+.fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px 18px; }
+.fields label { display: grid; gap: 5px; align-content: end; }
+input { font: 500 17px/1.2 var(--body); color: var(--ink); background: var(--panel); border: 1px solid var(--muted); border-radius: 3px; padding: 9px 10px; width: 100%; }
+input:focus-visible, a:focus-visible { outline: 3px solid var(--cut); outline-offset: 2px; }
+a { color: var(--line); }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.stack { display: grid; gap: 24px; }
+figure { margin: 0; display: grid; gap: 10px; align-content: start; }
+figcaption { display: flex; flex-wrap: wrap; gap: 2px 14px; align-items: baseline; }
+svg { display: block; width: 100%; height: auto; background: var(--panel); }
+svg text { font-family: var(--body); fill: var(--ink); }
+.controls { display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: center; }
+.group { display: flex; flex-wrap: wrap; gap: 6px; }
+button { font: 500 16px/1.2 var(--body); color: var(--ink); background: transparent; border: 1px solid var(--muted); padding: 9px 13px; cursor: pointer; border-radius: 3px; }
+button:hover { background: #1d4676; }
+button[aria-pressed="true"] { background: var(--ink); color: var(--sheet); border-color: var(--ink); }
+button:focus-visible, summary:focus-visible { outline: 3px solid var(--cut); outline-offset: 2px; }
+.key { display: flex; flex-wrap: wrap; gap: 6px 20px; padding: 0; margin: 0; list-style: none; }
+.key li { display: flex; gap: 8px; align-items: center; }
+.key i { width: 26px; height: 13px; border: 1px solid var(--line); }
+.unit { stroke: var(--line); stroke-width: .7; fill: #1c4474; }
+.unit.half, .key .half { fill: var(--half); background: var(--half); }
+.unit.cut, .key .cut { fill: var(--cut); background: var(--cut); }
+.unit.end { fill: #16395f; stroke-dasharray: 2 1.5; }
+.key .full { background: #1c4474; }
+.steel { stroke: var(--ink); stroke-width: 1.5; fill: none; }
+.dot { fill: var(--ink); stroke: var(--panel); stroke-width: 1; }
+.blocked { stroke: var(--ink); stroke-width: 1.3; fill: var(--panel); }
+.key svg { width: 26px; height: 16px; background: none; }
+.gap { fill: none; stroke: var(--muted); stroke-width: .8; stroke-dasharray: 4 3; }
+.dim { stroke: var(--muted); stroke-width: .8; }
+svg .small { fill: var(--muted); }
+.bar { fill: var(--cut); } .hit { fill: transparent; } .hit:hover + .bar { fill: var(--ink); }
+.axis { stroke: var(--rule); stroke-width: 1; }
+#readout { min-height: 1.5em; }
+ul.rules { margin: 0; padding-left: 20px; max-width: 68ch; display: grid; gap: 8px; }
+@media (max-width: 760px) { .pair { grid-template-columns: 1fr; } h1 { font-size: 37px; } #elOn, #elOff { overflow-x: auto; } #elOn svg, #elOff svg { width: 760px; } }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>One house, drawn on and off the block grid</h1>
+  <p>A two-bedroom, one-bath house in standard US 8×8×16 block. Both versions have the same rooms, doors and windows. The only difference is whether walls and openings land on multiples of 8 inches.</p>
+  <div class="scroll"><table class="results">
+    <thead><tr><th scope="col">Per house</th><th scope="col">On the grid</th><th scope="col">Off the grid, median</th><th scope="col">Off the grid, middle 90%</th></tr></thead>
+    <tbody id="results"></tbody>
+  </table></div>
+  <p class="muted">Off-grid figures come from 1,000 simulated houses. In each one, every wall and opening was moved a random whole number of inches, up to 4 either way.</p>
+</header>
+
+<section>
+  <h2>Top-down plan</h2>
+  <p>Switch courses and watch the corners: each corner block turns 90 degrees, which sets up the half-block overlap for the whole wall.</p>
+  <div class="controls">
+    <div class="group" id="course" role="group" aria-label="Course shown"></div>
+    <button id="another" type="button">Draw a different off-grid house</button>
+  </div>
+  <ul class="key"><li><i class="full"></i>Full block</li><li><i class="half"></i>Half block, bought as a half</li><li><i class="cut"></i>Cut on site</li><li><svg viewBox="0 0 26 16" aria-hidden="true"><circle class="dot" cx="13" cy="8" r="4"/></svg>Rebar in a grouted core</li></ul>
+  <div class="pair">
+    <figure><figcaption><h3>On the grid</h3><span class="muted" id="capOn"></span></figcaption><div id="planOn"></div></figure>
+    <figure><figcaption><h3>Off the grid</h3><span class="muted" id="capOff"></span></figcaption><div id="planOff"></div></figure>
+  </div>
+</section>
+
+<section>
+  <h2>Wall by wall</h2>
+  <div class="group" id="wall" role="group" aria-label="Wall shown"></div>
+  <ul class="key"><li><svg viewBox="0 0 26 16" aria-hidden="true"><path class="steel" d="M13 0V16"/></svg>Rebar</li><li><svg viewBox="0 0 26 16" aria-hidden="true"><path class="steel" d="M13 0V16"/><circle class="blocked" cx="13" cy="8" r="4.5"/></svg>Core blocked, must be broken out</li></ul>
+  <div class="stack">
+    <figure><figcaption><h3>On the grid</h3><span class="muted" id="elCapOn"></span></figcaption><div id="elOn"></div></figure>
+    <figure><figcaption><h3>Off the grid</h3><span class="muted" id="elCapOff"></span></figcaption><div id="elOff"></div></figure>
+  </div>
+  <p class="muted">Dashed squares at the ends are the ends of blocks from the wall around the corner. The top course is a bond beam: a channel of grout and steel that ties the walls together and carries the openings.</p>
+</section>
+
+<section>
+  <h2>Material, labor and cost</h2>
+  <p id="costText"></p>
+  <div class="scroll"><table class="cost">
+    <thead><tr><th scope="col">Block walls for one house</th><th scope="col">On the grid</th><th scope="col">Off the grid, average</th><th scope="col">Saved by the grid</th></tr></thead>
+    <tbody id="cost"></tbody>
+  </table></div>
+  <p class="muted" id="costRange"></p>
+  <h3>Change the assumptions</h3>
+  <div class="fields">
+    <label for="aBlock">Full block, $<input id="aBlock" type="number" min="0" step="0.25" value="3"></label>
+    <label for="aHalf">Half block, $<input id="aHalf" type="number" min="0" step="0.25" value="2.25"></label>
+    <label for="aRate">Blocks laid per crew day<input id="aRate" type="number" min="1" step="10" value="150"></label>
+    <label for="aMinutes">Crew minutes per cut<input id="aMinutes" type="number" min="0" step="0.5" value="3"></label>
+    <label for="aCrew">Crew cost per hour, $<input id="aCrew" type="number" min="0" step="1" value="73"></label>
+    <label for="aReuse">Usable offcuts saved, %<input id="aReuse" type="number" min="0" max="100" step="10" value="50"></label>
+    <label for="aRebar">Rebar per foot, $<input id="aRebar" type="number" min="0" step="0.05" value="0.70"></label>
+    <label for="aGrout">Grout per cubic yard, $<input id="aGrout" type="number" min="0" step="10" value="140"></label>
+    <label for="aBar">Crew minutes per bar<input id="aBar" type="number" min="0" step="1" value="15"></label>
+    <label for="aClear">Crew minutes per blocked core<input id="aClear" type="number" min="0" step="0.5" value="2"></label>
+  </div>
+  <ul class="rules">
+    <li>A crew is one mason and one helper working 8-hour days. A <a href="https://www.housecallpro.com/general-contractor/templates-calculators/concrete-block-calculator/">contractor guide</a> puts that pair at 150 to 180 blocks a day.</li>
+    <li>Crew cost uses average US pay of <a href="https://www.bls.gov/oes/2023/May/oes472021.htm">$30.50 for a mason</a> (2023) and <a href="https://www.bls.gov/oes/current/oes473011.htm">$21.92 for a helper</a>, plus an assumed 40% for payroll taxes, insurance and benefits.</li>
+    <li>The block price is the middle of a <a href="https://concreteblockcalculator.pages.dev/blog/concrete-block-cost-guide">$2 to $4 price guide</a>. The half-block price is an assumption.</li>
+    <li>The 3 minutes per cut is an assumption covering measuring, walking, cutting and returning. No published figure turned up, and it matters most.</li>
+    <li>Each vertical bar is 1/2 inch (No. 4), in a grouted core, at every corner, beside every opening and no more than 4 feet apart along solid wall. That follows a <a href="https://lawfilesext.leg.wa.gov/Law/WACArchive/2024/htm/WAC%20246%20-359%20%20CHAPTER/WAC%20246%20-359%20-440.htm">Washington State rule</a>. Away from corners, bars can slide so their center is up to 12 inches from an opening or wall end, inside the <a href="https://structuremag.org/?p=25046">16 inches masonry standards allow</a> beside openings.</li>
+    <li>A core counts as blocked when it is more than 2 inches out of line with the bar, or cut through.</li>
+    <li>Bars are 10 feet long to lap into the footing. One more bar runs through the bond beam. Grout is about <a href="https://www.ruh.ai/industrial/construction/glossary/grout">0.21 cubic feet per foot of core</a>, and an assumed 0.25 per foot of bond beam.</li>
+    <li>Rebar is the middle of a <a href="https://latestcost.com/cost-4-rebar-u-s/">$0.55 to $0.85 guide</a>, and grout the middle of a <a href="https://buildestimatory.pages.dev/calculators/foundation/block-fill-calculator/">$120 to $160 guide</a>. Minutes per bar and per blocked core are assumptions, as is 30 seconds per foot of bond beam.</li>
+    <li>Mortar, saw costs, footings, rubbish removal, overhead and profit are left out.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Cuts across 1,000 off-grid houses</h2>
+  <p id="histText"></p>
+  <div id="hist"></div>
+  <p id="readout" class="muted" aria-live="polite">Hover over or tap a bar for its count.</p>
+  <details><summary>Show as a table</summary><div class="scroll"><table><thead><tr><th scope="col">Cuts per house</th><th scope="col">Houses</th></tr></thead><tbody id="histTable"></tbody></table></div></details>
+</section>
+
+<section>
+  <h2>The floor plan</h2>
+  <p>There is no single standard two-bedroom plan. This one is a compact rectangle designed for the grid: 32 by 28 feet outside, 896 square feet, with no hallway.</p>
+  <div class="scroll"><table><thead><tr><th scope="col">Part</th><th scope="col">Size</th><th scope="col">In 8-inch units</th></tr></thead><tbody id="rooms"></tbody></table></div>
+  <ul class="rules">
+    <li>Make both outside dimensions multiples of 16 inches. Alternating corners then need no halves at all.</li>
+    <li>Keep every inside wall, door and window on the 8-inch lines, in position as well as size.</li>
+    <li>Put doors at least 8 inches from a cross wall, so a half block fits beside the frame.</li>
+    <li>Set sills and door heads on 8-inch course lines. Here, all heads are at 7 feet 4 inches.</li>
+    <li>Use one long interior wall for all three room doors. It replaces a hallway and most interior corners.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>What the simulation assumes</h2>
+  <ul class="rules">
+    <li>Walls are 12 courses, or 8 feet, high. Every wall is 8-inch block, including interior walls. Many US builders would use thinner block or framing inside.</li>
+    <li>The off-grid mason is careful: each wall starts at the offset that needs the fewest cuts, and mortar joints stretch or shrink by up to 1/8 inch to avoid a cut.</li>
+    <li>Off-grid houses keep the same heights and opening widths as the grid house, so real plans could need more cuts than this.</li>
+    <li>Pieces shorter than 4 inches are avoided wherever the wall allows. A saw cut removes 1/8 inch.</li>
+    <li>Half blocks are bought as halves in both versions. Two count as one full block.</li>
+    <li>Interior walls meet other walls with metal ties in the mortar instead of interlocking.</li>
+    <li>Breakage, gable ends and footings are left out. This is a layout study, not a structural design: an engineer has to set the steel for the site's wind, earthquake and soil conditions.</li>
+  </ul>
+</section>
+</main>
+<script>
+/*SIM*/
+const DATA = /*DATA*/;
+const $ = (id) => document.getElementById(id);
+const feet = (inches) => { const n = Math.round(inches), f = Math.floor(n / 12), i = n % 12; return `${f}′${i ? `${i}″` : ''}`; };
+const num = (n) => Math.round(n).toLocaleString('en-US');
+const state = { course: 8, wall: 'front', seed: DATA.typical.seed };
+const on = simulate(buildPlan());
+let off = simulate(offGrid(state.seed));
+
+function rect(x, y, w, h, cls) { return `<rect x="${x}" y="${y}" width="${w}" height="${h}" class="${cls}"/>`; }
+function text(x, y, size, str, cls = '', extra = '') { return `<text x="${x}" y="${y}" font-size="${size}" text-anchor="middle" class="${cls}" ${extra}>${str}</text>`; }
+
+function drawPlan(house) {
+  const { W, H, rooms } = house.plan;
+  let s = '';
+  for (const w of house.walls) {
+    for (const u of w.courses[state.course]) {
+      const t = w.dir === 'h' ? [u.a, w.y, u.b - u.a, M] : [w.x, u.a, M, u.b - u.a];
+      s += rect(...t, `unit ${u.type}`);
+    }
+    for (const o of w.openings) if (state.course >= o.sill) {
+      s += w.dir === 'h' ? rect(o.pos, w.y, o.width, M, 'gap') : rect(w.x, o.pos, M, o.width, 'gap');
+    }
+  }
+  for (const w of house.walls) for (const b of w.bars) {
+    const inOpening = w.openings.some((o) => b.x > o.pos && b.x < o.pos + o.width);
+    if (!inOpening) s += w.dir === 'h' ? `<circle class="dot" cx="${b.x}" cy="${w.y + 4}" r="2.6"/>` : `<circle class="dot" cx="${w.x + 4}" cy="${b.x}" r="2.6"/>`;
+  }
+  for (const r of rooms) {
+    const x = (r.x0 + r.x1) / 2, y = (r.y0 + r.y1) / 2;
+    s += text(x, y - 3, 13, r.name) + text(x, y + 13, 11.5, `${feet(r.x1 - r.x0)} × ${feet(r.y1 - r.y0)}`, 'small');
+  }
+  s += `<path class="dim" fill="none" d="M0 -8v-10M${W} -8v-10M0 -13H${W}M-8 0h-10M-8 ${H}h-10M-13 0V${H}"/>`;
+  s += text(W / 2, -19, 12, feet(W), 'small') + text(-19, H / 2, 12, feet(H), 'small', `transform="rotate(-90 -19 ${H / 2})"`);
+  return `<svg viewBox="-36 -36 432 388" role="img" aria-label="Floor plan, ${feet(W)} by ${feet(H)}, course ${state.course + 1}">${s}</svg>`;
+}
+
+function drawElevation(house) {
+  const w = house.walls.find((v) => v.id === state.wall), from = w.from ?? 0, top = COURSES * M;
+  let s = '';
+  w.courses.forEach((units, c) => {
+    const y = top - (c + 1) * M;
+    for (const u of units) s += rect(u.a, y, u.b - u.a, M, `unit ${u.type}`);
+    if (w.corner !== undefined && c % 2 !== w.corner) s += rect(0, y, M, M, 'unit end') + rect(w.len - M, y, M, M, 'unit end');
+  });
+  for (const o of w.openings) {
+    const y = top - HEAD * M, h = (HEAD - o.sill) * M;
+    s += rect(o.pos, y, o.width, h, 'gap') + text(o.pos + o.width / 2, y + h / 2 + 3, 8, o.kind === 'door' ? 'Door' : 'Window', 'small');
+  }
+  s += `<path class="steel" d="M${from + 2} 4H${w.len - 2}"/>`;
+  for (const b of w.bars) {
+    s += `<path class="steel" d="M${b.x} 4V${top}"/>`;
+    for (const c of b.blocked) s += `<circle class="blocked" cx="${b.x}" cy="${top - c * M - 4}" r="2.6"/>`;
+  }
+  return `<svg viewBox="${from - 4} -4 ${396 - from} 104" role="img" aria-label="${w.name}, ${feet(w.len - from)} long">${s}</svg>`;
+}
+const wallCaption = (house) => {
+  const w = house.walls.find((v) => v.id === state.wall), n = (t) => w.courses.flat().filter((u) => u.type === t).length;
+  return `${feet(w.len - (w.from ?? 0))} long · ${n('cut')} cuts · ${n('half')} halves · ${w.bars.length} bars · ${w.bars.reduce((s, b) => s + b.blocked.length, 0)} blocked cores`;
+};
+
+function draw() {
+  $('planOn').innerHTML = drawPlan(on); $('planOff').innerHTML = drawPlan(off);
+  $('elOn').innerHTML = drawElevation(on); $('elOff').innerHTML = drawElevation(off);
+  $('capOn').textContent = `${on.stats.cuts} cuts in the whole house`;
+  $('capOff').textContent = `${off.stats.cuts} cuts in the whole house${state.seed === DATA.typical.seed ? ', the median result' : ''}`;
+  $('elCapOn').textContent = wallCaption(on); $('elCapOff').textContent = wallCaption(off);
+  document.querySelectorAll('[data-set]').forEach((b) => b.setAttribute('aria-pressed', String(state[b.dataset.set]) === b.dataset.value));
+}
+function choices(id, key, items) {
+  $(id).innerHTML = items.map(([v, label]) => `<button type="button" data-set="${key}" data-value="${v}">${label}</button>`).join('');
+  $(id).addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return;
+    state[key] = typeof state[key] === 'number' ? Number(b.dataset.value) : b.dataset.value; draw(); });
+}
+choices('course', 'course', [[8, 'Course 9'], [9, 'Course 10']]);
+choices('wall', 'wall', on.walls.map((w) => [w.id, w.name]));
+$('another').addEventListener('click', () => { state.seed = 2000 + Math.floor(Math.random() * 1e6); off = simulate(offGrid(state.seed)); draw(); });
+
+const S = DATA.summary, row = (label, mine, key) =>
+  `<tr><th scope="row">${label}</th><td>${num(mine)}</td><td>${num(S[key][2])}</td><td>${num(S[key][1])} to ${num(S[key][3])}</td></tr>`;
+$('results').innerHTML = row('Blocks cut on site', on.stats.cuts, 'cuts')
+  + row('Blocks wasted, offcuts thrown away', on.stats.wasteTossed, 'wasteTossed')
+  + row('Blocks wasted, usable offcuts saved', on.stats.wasteReused, 'wasteReused')
+  + row('Blocks bought, two halves counted as one, offcuts thrown away', on.stats.bought, 'bought');
+
+const FIELDS = { block: 'aBlock', half: 'aHalf', rate: 'aRate', minutes: 'aMinutes', crew: 'aCrew', reuse: 'aReuse', rebar: 'aRebar', grout: 'aGrout', barMinutes: 'aBar', clear: 'aClear' };
+const usd = (n) => (n < -0.5 ? '−' : '') + '$' + num(Math.abs(n)), one = (n) => n.toFixed(1);
+function drawCost() {
+  const a = Object.fromEntries(Object.entries(FIELDS).map(([k, id]) => [k, Math.max(0, Number($(id).value) || 0)]));
+  a.rate = Math.max(1, a.rate); a.reuse = Math.min(100, a.reuse) / 100;
+  const mean = DATA.counts[0].map((_, i) => DATA.counts.reduce((s, c) => s + c[i], 0) / DATA.counts.length);
+  const g = costOf(countsOf(on.stats), a), o = costOf(mean, a);
+  const saved = DATA.counts.map((c) => costOf(c, a).total - g.total).sort((x, y) => x - y);
+  const pct = (k) => o[k] ? ` (${Math.round((o[k] - g[k]) / o[k] * 100)}%)` : '';
+  const line = (label, k, f, div = 1, cls = '') => `<tr class="${cls}"><th scope="row">${label}</th><td>${f(g[k] / div)}</td><td>${f(o[k] / div)}</td><td>${f((o[k] - g[k]) / div)}${pct(k)}</td></tr>`;
+  $('cost').innerHTML = line('Pieces bought, full and half blocks', 'blocks', num) + line('Block cost', 'material', usd)
+    + line('Vertical rebar columns', 'bars', one) + line('Blocked cores to break out', 'blocked', one) + line('Grout, cubic yards', 'groutYards', one) + line('Rebar and grout cost', 'steel', usd)
+    + line('Crew hours laying', 'layHours', one) + line('Crew hours cutting', 'cutHours', one)
+    + line('Crew hours on rebar and grout', 'steelHours', one) + line('Crew hours clearing cores', 'clearHours', one)
+    + line('Total crew days', 'hours', one, 8) + line('Labor cost', 'labor', usd) + line('Blocks, steel, grout and labor', 'total', usd, 1, 'total');
+  $('costText').textContent = `With the assumptions below, the grid house takes ${one((o.hours - g.hours) / 8)} fewer crew days and costs ${usd(o.total - g.total)} less in materials and labor. Labor is ${Math.round((o.labor - g.labor) / (o.total - g.total) * 100)}% of the saving.`;
+  $('costRange').textContent = `Across the middle 90% of simulated houses, the saving runs from ${usd(saved[50])} to ${usd(saved[949])}.`;
+}
+Object.values(FIELDS).forEach((id) => $(id).addEventListener('input', drawCost));
+drawCost();
+
+const p = on.plan, sizes = [['Outside', p.W, p.H], ...p.rooms.map((r) => [r.name, r.x1 - r.x0, r.y1 - r.y0])];
+$('rooms').innerHTML = sizes.map(([n, a, b]) => `<tr><th scope="row">${n}</th><td>${feet(a)} × ${feet(b)}</td><td>${a / M} × ${b / M}</td></tr>`).join('')
+  + '<tr><th scope="row">Bedroom and outside doors</th><td>3′ 4″ opening</td><td>5</td></tr><tr><th scope="row">Bath door</th><td>2′ 8″ opening</td><td>4</td></tr><tr><th scope="row">Windows</th><td>2′ to 4′ wide</td><td>3, 4 or 6</td></tr>';
+
+(function histogram() {
+  const step = 10, lo = Math.floor(S.cuts[0] / step) * step, hi = Math.floor(S.cuts[4] / step) * step + step;
+  const bins = []; for (let a = lo; a < hi; a += step) bins.push([a, DATA.cuts.filter((c) => c >= a && c < a + step).length]);
+  const max = Math.max(...bins.map((b) => b[1])), X = (v) => 30 + v / hi * 900, Y = (n) => 190 - n / max * 150;
+  let s = `<line class="axis" x1="30" x2="930" y1="190" y2="190"/>`;
+  for (let t = 0; t <= hi; t += 50) s += text(X(t), 210, 14, t, 'small');
+  s += text(480, 234, 14, 'Cuts per house', 'small');
+  s += `<circle cx="${X(0)}" cy="190" r="6" fill="var(--half)"/><text x="${X(0) + 2}" y="172" font-size="15">Grid house: 0 cuts</text>`;
+  for (const [a, n] of bins) s += `<rect class="hit" data-t="${a} to ${a + step - 1} cuts: ${n} houses" x="${X(a)}" y="30" width="${X(a + step) - X(a)}" height="160"/><rect class="bar" pointer-events="none" x="${X(a) + 1}" y="${Y(n)}" width="${X(a + step) - X(a) - 2}" height="${190 - Y(n)}"/>`;
+  s += text(X(S.cuts[2]), 26, 15, `Median: ${S.cuts[2]}`);
+  $('hist').innerHTML = `<svg viewBox="0 0 960 246" role="img" aria-label="Histogram of cuts per off-grid house">${s}</svg>`;
+  $('hist').addEventListener('pointerover', (e) => { if (e.target.dataset.t) $('readout').textContent = e.target.dataset.t; });
+  $('histTable').innerHTML = bins.map(([a, n]) => `<tr><td>${a} to ${a + step - 1}</td><td>${n}</td></tr>`).join('');
+  $('histText').textContent = `No off-grid house came close to zero: the best needed ${S.cuts[0]} cuts and the worst ${S.cuts[4]}. Moving only the doors and windows off the grid gives a median of ${DATA.extra.openingsOnly.cuts[2]}. Moving only the walls gives ${DATA.extra.wallsOnly.cuts[2]}.`;
+})();
+draw();
+</script>
+</body>
+</html>
