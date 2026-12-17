@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Block grid house</title>
 <meta name="description" content="A two-bedroom, one-bath concrete block house drawn on an 8-inch block grid and off it: top-down plans, wall views, cut blocks, rebar, crew time and cost.">
-<meta property="og:title" content="One house, drawn on and off the block grid">
+<meta property="og:title" content="Block walls built in 15% less time, for 10% less">
 <meta property="og:description" content="A two-bedroom, one-bath concrete block house drawn on an 8-inch block grid and off it: top-down plans, wall views, cut blocks, rebar, crew time and cost.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://morganjlopes.github.io/block-grid/">
@@ -29,6 +29,10 @@ h1 { font-size: 46px; } h2 { font-size: 31px; } h3 { font-size: 22px; }
 p { margin: 0; max-width: 66ch; }
 section, header { display: grid; gap: 18px; }
 .muted { color: var(--muted); }
+.savings { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px 28px; margin: 6px 0; }
+.savings div { display: grid; gap: 4px; align-content: start; border-top: 2px solid var(--muted); padding-top: 12px; }
+.savings dt { font-weight: 500; } .savings dd { margin: 0; }
+.savings .big { font: 600 46px/1 var(--display); }
 .scroll { overflow-x: auto; }
 table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
 th, td { text-align: left; padding: 9px 18px 9px 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
@@ -72,20 +76,27 @@ svg .small { fill: var(--muted); }
 .axis { stroke: var(--rule); stroke-width: 1; }
 #readout { min-height: 1.5em; }
 ul.rules { margin: 0; padding-left: 20px; max-width: 68ch; display: grid; gap: 8px; }
-@media (max-width: 760px) { .pair { grid-template-columns: 1fr; } h1 { font-size: 37px; } #elOn, #elOff { overflow-x: auto; } #elOn svg, #elOff svg { width: 760px; } }
+@media (max-width: 760px) { .pair { grid-template-columns: 1fr; } h1 { font-size: 37px; } .savings { grid-template-columns: 1fr 1fr; } .savings .big { font-size: 38px; } #elOn, #elOff { overflow-x: auto; } #elOn svg, #elOff svg { width: 760px; } }
 </style>
 </head>
 <body>
 <main>
 <header>
-  <h1>One house, drawn on and off the block grid</h1>
+  <h1 id="headline">Block walls built in 15% less time, for 10% less</h1>
+  <p>Draw a house so every wall, door and window lands on the 8-inch block grid, and nothing has to be cut. These are the savings on the block walls of one small house, compared with the same house drawn off the grid.</p>
+  <dl class="savings" id="savings"></dl>
+  <p class="muted">Averages from 1,000 simulated houses, for the walls only, not the whole house. They depend on the <a href="#assumptions">prices and work rates below</a>, which you can change.</p>
+</header>
+
+<section>
+  <h2>One house, drawn two ways</h2>
   <p>A two-bedroom, one-bath house in standard US 8×8×16 block. Both versions have the same rooms, doors and windows. The only difference is whether walls and openings land on multiples of 8 inches.</p>
   <div class="scroll"><table class="results">
     <thead><tr><th scope="col">Per house</th><th scope="col">On the grid</th><th scope="col">Off the grid, median</th><th scope="col">Off the grid, middle 90%</th></tr></thead>
     <tbody id="results"></tbody>
   </table></div>
   <p class="muted">Off-grid figures come from 1,000 simulated houses. In each one, every wall and opening was moved a random whole number of inches, up to 4 either way.</p>
-</header>
+</section>
 
 <section>
   <h2>Top-down plan</h2>
@@ -120,7 +131,7 @@ ul.rules { margin: 0; padding-left: 20px; max-width: 68ch; display: grid; gap: 8
     <tbody id="cost"></tbody>
   </table></div>
   <p class="muted" id="costRange"></p>
-  <h3>Change the assumptions</h3>
+  <h3 id="assumptions">Change the assumptions</h3>
   <div class="fields">
     <label for="aBlock">Full block, $<input id="aBlock" type="number" min="0" step="0.25" value="3"></label>
     <label for="aHalf">Half block, $<input id="aHalf" type="number" min="0" step="0.25" value="2.25"></label>
@@ -502,6 +513,15 @@ function drawCost() {
     + line('Crew hours laying', 'layHours', one) + line('Crew hours cutting', 'cutHours', one)
     + line('Crew hours on rebar and grout', 'steelHours', one) + line('Crew hours clearing cores', 'clearHours', one)
     + line('Total crew days', 'hours', one, 8) + line('Labor cost', 'labor', usd) + line('Blocks, steel, grout and labor', 'total', usd, 1, 'total');
+  const less = (from, to) => from > 0 ? Math.round((from - to) / from * 100) : 0;
+  const change = (p, down, up) => p < 0 ? `${-p}% ${up}` : `${p}% ${down}`;
+  const goods = (c) => c.material + c.steel, time = less(o.hours, g.hours), cost = less(o.total, g.total);
+  const tile = (name, big, detail) => `<div><dt>${name}</dt><dd class="big">${big}</dd><dd class="muted">${detail}</dd></div>`;
+  $('headline').textContent = `Block walls built in ${change(time, 'less time', 'more time')}, for ${change(cost, 'less', 'more')}`;
+  $('savings').innerHTML = tile('Total cost', change(cost, 'less', 'more'), `${usd(g.total)} instead of ${usd(o.total)}`)
+    + tile('Time', change(time, 'less', 'more'), `${one(g.hours / 8)} crew days instead of ${one(o.hours / 8)}`)
+    + tile('Labor cost', change(less(o.labor, g.labor), 'less', 'more'), `${usd(g.labor)} instead of ${usd(o.labor)}`)
+    + tile('Materials', change(less(goods(o), goods(g)), 'less', 'more'), `${usd(goods(g))} instead of ${usd(goods(o))}`);
   $('costText').textContent = `With the assumptions below, the grid house takes ${one((o.hours - g.hours) / 8)} fewer crew days and costs ${usd(o.total - g.total)} less in materials and labor. Labor is ${Math.round((o.labor - g.labor) / (o.total - g.total) * 100)}% of the saving.`;
   $('costRange').textContent = `Across the middle 90% of simulated houses, the saving runs from ${usd(saved[50])} to ${usd(saved[949])}.`;
 }
